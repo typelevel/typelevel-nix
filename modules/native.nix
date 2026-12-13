@@ -7,9 +7,13 @@ let
   clang = if pkgs.stdenv.isLinux then
     pkgs.runCommand "sysrooted-clang" { } ''
       mkdir -p $out/bin
+      # Plain NIX_LDFLAGS has no effect in a devshell
+      ldflags=NIX_LDFLAGS_${pkgs.clang.bintools.suffixSalt}
       for bin in clang clang++; do
         cat > $out/bin/$bin <<EOF
 #!${pkgs.runtimeShell}
+# ld looks up the RUNPATH of shared libraries inside the sysroot
+export $ldflags="-rpath-link \$DEVSHELL_DIR/lib -rpath-link ${pkgs.glibc}/lib \$$ldflags"
 exec "${pkgs.clang}"/bin/$bin --sysroot="${pkgs.glibc.dev}" "\$@"
 EOF
         chmod +x $out/bin/$bin
