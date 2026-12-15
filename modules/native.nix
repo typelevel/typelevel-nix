@@ -13,7 +13,7 @@ let
         cat > $out/bin/$bin <<EOF
 #!${pkgs.runtimeShell}
 # ld looks up the RUNPATH of shared libraries inside the sysroot
-export $ldflags="-rpath-link \$DEVSHELL_DIR/lib -rpath-link ${pkgs.glibc}/lib \$$ldflags"
+export $ldflags="\''${DEVSHELL_DIR:+-rpath-link \$DEVSHELL_DIR/lib} -rpath-link ${pkgs.glibc}/lib \$$ldflags"
 exec "${pkgs.clang}"/bin/$bin --sysroot="${pkgs.glibc.dev}" "\$@"
 EOF
         chmod +x $out/bin/$bin
